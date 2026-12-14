@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dynamic Study-Time Optimization Studio</title>
+  <style>
+    :root {
+      --bg-main: #060b19;
+      --bg-card: #0f172a;
+      --bg-panel: #0b1222;
+      --bg-elevated: #131f3a;
+      --primary: #3b82f6;
+      --primary-light: #60a5fa;
+      --cyan: #38bdf8;
+      --primary-glow: rgba(59, 130, 246, 0.35);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border-blue: rgba(59, 130, 246, 0.3);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #0f1c3f 0%, var(--bg-main) 65%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Compact Navigation Bar */
+    .topbar {
+      background: var(--bg-card);
+      color: var(--text-main);
+      padding: 16px 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      border-bottom: 1px solid var(--border-blue);
+      box-shadow: 0 4px 25px rgba(0, 0, 0, 0.45);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      background: linear-gradient(135deg, #2563eb, #0284c7);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 1.2rem;
+      color: #fff;
+      box-shadow: 0 0 15px var(--primary-glow);
+    }
+
+    .brand-text h1 {
+      font-size: 1.3rem;
+      font-weight: 800;
+      background: linear-gradient(90deg, #60a5fa, #38bdf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-text span {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .course-tag {
+      background: rgba(59, 130, 246, 0.15);
+      border: 1px solid rgba(59, 130, 246, 0.4);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #93c5fd;
+    }
+
+    /* Main Split Layout */
+    .workspace {
+      max-width: 1220px;
+      width: 100%;
+      margin: 28px auto;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: 375px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    /* Left Sticky Control Sidebar */
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      position: sticky;
+      top: 24px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-blue);
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 10px 35px rgba(0, 0, 0, 0.5), 0 0 20px rgba(37, 99, 235, 0.1);
+    }
+
+    .card-heading {
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #93c5fd;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Slider Input Styling */
+    .time-display {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .time-display label {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--text-main);
+    }
+
+    .num-pill {
+      display: flex;
+      align-items: center;
+      background: #1e293b;
+      border: 1px solid #3b82f6;
+      border-radius: 8px;
+      padding: 4px 10px;
+    }
+
+    .num-pill input {
+      width: 52px;
+      border: none;
+      background: transparent;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #ffffff;
+      text-align: center;
+      outline: none;
+    }
+
+    .num-pill span {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--cyan);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: #3b82f6;
+      margin: 10px 0 6px;
+      cursor: pointer;
+    }
+
+    .range-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    /* Toggle Switch for Linking Slider to Equation */
+    .sync-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-blue);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      cursor: pointer;
+    }
+
+    .sync-toggle input[type="checkbox"] {
+      accent-color: #3b82f6;
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+
+    /* Editable Coefficients Box */
+    .preset-select {
+      width: 100%;
+      background: var(--bg-panel);
+      color: #e2e8f0;
+      border: 1px solid var(--border-blue);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.85rem;
+      margin-bottom: 14px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .coeff-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .coeff-item {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-blue);
+      border-radius: 10px;
+      padding: 8px;
+      text-align: center;
+    }
+
+    .coeff-item label {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      font-weight: 700;
+    }
+
+    .coeff-item input {
+      width: 100%;
+      background: #1e293b;
+      border: 1px solid rgba(59, 130, 246, 0.4);
+      border-radius: 6px;
+      color: var(--cyan);
+      font-weight: 800;
+      font-size: 0.95rem;
+      text-align: center;
+      padding: 5px;
+      outline: none;
+    }
+
+    .coeff-item input:focus {
+      border-color: #60a5fa;
+    }
+
+    /* Formula Display */
+    .formula-row {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-blue);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+
+    .formula-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .formula-row small {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .formula-row code {
+      display: block;
+      font-family: monospace;
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--cyan);
+    }
+
+    .live-sub {
+      display: block;
+      font-family: monospace;
+      font-size: 0.86rem;
+      color: #6ee7b7;
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px dashed rgba(59, 130, 246, 0.25);
+    }
+
+    /* Right Main Column */
+    .main-content {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    /* Top 3 Metric Strips */
+    .metrics-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .metric-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-blue);
+      border-radius: 14px;
+      padding: 18px 20px;
+      border-top: 3px solid #3b82f6;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+    }
+
+    .metric-box.rate { border-top-color: #38bdf8; }
+    .metric-box.peak { border-top-color: #10b981; }
+
+    .metric-box .title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .metric-box .number {
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: var(--primary-light);
+    }
+
+    .metric-box.rate .number { color: var(--cyan); }
+    .metric-box.peak .number { color: #34d399; }
+
+    .metric-box .caption {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* Status Callout */
+    .status-alert {
+      padding: 15px 18px;
+      border-radius: 12px;
+      font-size: 0.94rem;
+      line-height: 1.55;
+    }
+
+    .alert-up {
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #6ee7b7;
+    }
+
+    .alert-down {
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: #fcd34d;
+    }
+
+    .alert-top {
+      background: rgba(59, 130, 246, 0.15);
+      border: 1px solid rgba(59, 130, 246, 0.5);
+      color: #93c5fd;
+    }
+
+    /* Tabs Switcher for Chart vs Table */
+    .tabs-bar {
+      display: flex;
+      gap: 10px;
+      border-bottom: 1px solid var(--border-blue);
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      padding: 9px 16px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: var(--bg-panel);
+      font-weight: 700;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-main);
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(90deg, #1d4ed8, #0284c7);
+      color: #ffffff;
+      border-color: rgba(56, 189, 248, 0.4);
+    }
+
+    .chart-inner {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-blue);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .legend-strip {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      flex-wrap: wrap;
+      font-size: 0.84rem;
+      color: #e2e8f0;
+      margin-bottom: 12px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+    }
+
+    /* Table Styling */
+    .table-wrap {
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border-blue);
+    }
+
+    table.clean-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    table.clean-table th {
+      background: var(--bg-elevated);
+      color: #93c5fd;
+      font-weight: 700;
+      padding: 12px;
+      text-align: center;
+      border-bottom: 1px solid var(--border-blue);
+    }
+
+    table.clean-table td {
+      padding: 11px 12px;
+      text-align: center;
+      background: var(--bg-panel);
+      color: #e2e8f0;
+      border-bottom: 1px solid #1e293b;
+    }
+
+    table.clean-table tbody tr:hover td {
+      background: var(--bg-elevated);
+    }
+
+    table.clean-table tr.opt-row td {
+      background: rgba(37, 99, 235, 0.25);
+      color: #ffffff;
+      font-weight: bold;
+    }
+
+    /* Team Footer Section */
+    .team-section {
+      max-width: 1220px;
+      width: 100%;
+      margin: 0 auto 36px;
+      padding: 0 20px;
+    }
+
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .student-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-blue);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+      transition: background 0.2s;
+    }
+
+    .student-card:hover {
+      background: var(--bg-elevated);
+    }
+
+    .student-card .s-name {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #e2e8f0;
+      line-height: 1.35;
+    }
+
+    .student-card .s-id {
+      font-family: monospace;
+      font-size: 0.86rem;
+      color: var(--cyan);
+      font-weight: 700;
+    }
+
+    .disclaimer {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 12px;
+      font-style: italic;
+    }
+
+    @media (max-width: 960px) {
+      .workspace { grid-template-columns: 1fr; }
+      .sidebar { position: static; }
+      .team-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 600px) {
+      .metrics-strip { grid-template-columns: 1fr; }
+      .team-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Bar -->
+  <nav class="topbar">
+    <div class="brand">
+      <div class="brand-icon">📊</div>
+      <div class="brand-text">
+        <h1>Student Study-Time Performance Analyzer</h1>
+        <span>Calculus Level One | Mini-Project (Data Science Specialization)</span>
+      </div>
+    </div>
+    <div class="course-tag">Dynamic Quadratic Model</div>
+  </nav>
+
+  <!-- Main 2-Column Workspace -->
+  <main class="workspace">
+
+    <!-- Left Column: Controls & Editable Equations -->
+    <aside class="sidebar">
+      <!-- Study Time Input -->
+      <div class="card">
+        <div class="card-heading"><span>1. Study Time Input</span></div>
+
+        <div class="time-display">
+          <label for="studySlider">Study Time x (hours):</label>
+          <div class="num-pill">
+            <input type="number" id="studyNum" min="0" max="7" step="0.5" value="3" oninput="onSliderChange(this.value)">
+            <span>hrs</span>
+          </div>
+        </div>
+
+        <input type="range" id="studySlider" min="0" max="7" step="0.5" value="3" oninput="onSliderChange(this.value)">
+
+        <div class="range-ticks">
+          <span>0h</span>
+          <span>2h</span>
+          <span>4h</span>
+          <span>7h</span>
+        </div>
+
+        <label class="sync-toggle" for="autoUpdateEq">
+          <span>Auto-shift equation coefficients with slider</span>
+          <input type="checkbox" id="autoUpdateEq" checked onchange="onSliderChange(document.getElementById('studyNum').value)">
+        </label>
+      </div>
+
+      <!-- Editable Mathematical Model -->
+      <div class="card">
+        <div class="card-heading">
+          <span>2. Dynamic Model y = ax² + bx + c</span>
+        </div>
+
+        <select id="presetModels" class="preset-select" onchange="applyPreset(this.value)">
+          <option value="-2,16,35">Default: y = -2x² + 16x + 35</option>
+          <option value="-1.5,15,40">High Endurance: y = -1.5x² + 15x + 40</option>
+          <option value="-3,18,45">Intense Focus: y = -3x² + 18x + 45</option>
+          <option value="-1,10,50">Steady Pace: y = -x² + 10x + 50</option>
+        </select>
+
+        <div class="coeff-grid">
+          <div class="coeff-item">
+            <label for="coeffA">a (x²)</label>
+            <input type="number" id="coeffA" step="0.5" value="-2" oninput="manualCoeffEdit()">
+          </div>
+          <div class="coeff-item">
+            <label for="coeffB">b (x)</label>
+            <input type="number" id="coeffB" step="1" value="16" oninput="manualCoeffEdit()">
+          </div>
+          <div class="coeff-item">
+            <label for="coeffC">c (const)</label>
+            <input type="number" id="coeffC" step="1" value="35" oninput="manualCoeffEdit()">
+          </div>
+        </div>
+
+        <div class="formula-row">
+          <small>Score Function & Live Substitution</small>
+          <code id="activeFuncText">y(x) = -2x² + 16x + 35</code>
+          <span class="live-sub" id="liveSubFunc">y(3) = -2(3)² + 16(3) + 35 = 65.00</span>
+        </div>
+        <div class="formula-row">
+          <small>First Derivative & Instantaneous Rate</small>
+          <code id="activeDerivText">y'(x) = -4x + 16</code>
+          <span class="live-sub" id="liveSubDeriv">y'(3) = -4(3) + 16 = +4.00</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Right Column: KPIs, Interpretation, Chart & Table -->
+    <section class="main-content">
+
+      <!-- KPI Cards -->
+      <div class="metrics-strip">
+        <div class="metric-box">
+          <div class="title">PREDICTED SCORE y(x)</div>
+          <div class="number" id="resScore">65.00</div>
+          <div class="caption">modeled score points</div>
+        </div>
+
+        <div class="metric-box rate">
+          <div class="title">RATE OF CHANGE y'(x)</div>
+          <div class="number" id="resDeriv">+4.00</div>
+          <div class="caption">points / hour</div>
+        </div>
+
+        <div class="metric-box peak">
+          <div class="title" id="peakTitle">STATIONARY POINT (MAX)</div>
+          <div class="number" id="resPeakX">4.00 hrs</div>
+          <div class="caption" id="resPeakY">Max Score: 67.00</div>
+        </div>
+      </div>
+
+      <!-- Dynamic Insight Box -->
+      <div id="decisionMsg" class="status-alert alert-up"></div>
+
+      <!-- Interactive View Card with Tabs -->
+      <div class="card">
+        <div class="tabs-bar">
+          <button type="button" class="tab-btn active" id="tabChartBtn" onclick="switchTab('chart')">Model Visualization & Tangent</button>
+          <button type="button" class="tab-btn" id="tabTableBtn" onclick="switchTab('table')">Simulated Sample Data (0–7h)</button>
+        </div>
+
+        <!-- Tab 1: Chart -->
+        <div id="chartView" class="chart-inner">
+          <div class="legend-strip">
+            <div class="legend-item"><span class="dot" style="background:#38bdf8;"></span> <span id="curveLegend">Curve: y = -2x² + 16x + 35</span></div>
+            <div class="legend-item"><span class="dot" style="background:#10b981;"></span> <span id="peakLegend">Vertex (4.0h, 67.0 pts)</span></div>
+            <div class="legend-item"><span class="dot" style="background:#f43f5e;"></span> <span id="selectedLegend">Selected (3h, 65.0 pts)</span></div>
+          </div>
+          <svg id="svgChart" viewBox="0 0 760 270" style="width:100%; height:auto; display:block;"></svg>
+        </div>
+
+        <!-- Tab 2: Table -->
+        <div id="tableView" class="table-wrap" style="display:none;">
+          <table class="clean-table">
+            <thead>
+              <tr>
+                <th>Study Time x (hours)</th>
+                <th>Modeled Score y(x)</th>
+                <th>Rate of Change y'(x)</th>
+                <th>Trend Status</th>
+              </tr>
+            </thead>
+            <tbody id="sampleTableBody"></tbody>
+          </table>
+        </div>
+
+        <p class="disclaimer">Note: Values are computed dynamically from the selected quadratic parameters for calculus modeling purposes.</p>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- Bottom Team Directory -->
+  <section class="team-section">
+    <div class="card">
+      <div class="card-heading">
+        <span>Project Team Members (10 Students)</span>
+        <span>University IDs</span>
+      </div>
+      <div class="team-grid">
+        <div class="student-card">
+          <div class="s-name">1. Salah Rany El-Sayeh</div>
+          <div class="s-id">8261273</div>
+        </div>
+        <div class="student-card">
+          <div class="s-name">2. Mohamed Khaled Taher</div>
+          <div class="s-id">8261304</div>
+        </div>
+        <div class="student-card">
+          <div class="s-name">3. Mohamed Gamal Talaat Gamal</div>
+          <div class="s-id">8261244</div>
+        </div>
+        <div class="student-card">
+          <div class="s-name">4. Youssef Mohamed Ahmed</div>
+          <div class="s-id">82611087</div>
+        </div>
+        <div class="student-card">
+          <div class="s-name">5. Omar Ali Ibrahim</div>
+          <div class="s-id">8261719</div>
+        </div>
+        <div class="student-card">
+          <div class="s-name">6. Rana Adel</div>
+          <div class="s-id">8261564</div>
+        </div>
+        <div class="student-card">
+          <div class="s-name">7. Farah Mohamed Mostafa</div>
+          <div class="s-id">82611378</div>
+        </div>
+        <div class="student-card">
+          <div class="s-name">8. Alaa El-Sayed Ahmed Abdel-Aal Selim</div>
+          <div class="s-id">82611307</div>
+        </div>
+        <div class="student-card">
+          <div class="s-name">9. Gana Abdo El-Serwi</div>
+          <div class="s-id">8261790</div>
+        </div>
+        <div class="student-card">
+          <div class="s-name">10. Sohaila Ahmed Samir</div>
+          <div class="s-id">8261212</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    function getCoeffs() {
+      const a = parseFloat(document.getElementById('coeffA').value) || 0;
+      const b = parseFloat(document.getElementById('coeffB').value) || 0;
+      const c = parseFloat(document.getElementById('coeffC').value) || 0;
+      return { a, b, c };
+    }
+
+    function f(x, a, b, c) { return a * x * x + b * x + c; }
+    function df(x, a, b) { return 2 * a * x + b; }
+
+    function formatEquation(a, b, c) {
+      const cleanA = Number(a.toFixed(2));
+      const cleanB = Number(b.toFixed(2));
+      const cleanC = Number(c.toFixed(2));
+      const signB = cleanB >= 0 ? `+ ${cleanB}` : `- ${Math.abs(cleanB)}`;
+      const signC = cleanC >= 0 ? `+ ${cleanC}` : `- ${Math.abs(cleanC)}`;
+      return `y(x) = ${cleanA}x² ${signB}x ${signC}`;
+    }
+
+    function formatDerivative(a, b) {
+      const twoA = Number((2 * a).toFixed(2));
+      const cleanB = Number(b.toFixed(2));
+      const signB = cleanB >= 0 ? `+ ${cleanB}` : `- ${Math.abs(cleanB)}`;
+      return `y'(x) = ${twoA}x ${signB}`;
+    }
+
+    function applyPreset(val) {
+      document.getElementById('autoUpdateEq').checked = false;
+      const [a, b, c] = val.split(',').map(Number);
+      document.getElementById('coeffA').value = a;
+      document.getElementById('coeffB').value = b;
+      document.getElementById('coeffC').value = c;
+      calculateModel();
+    }
+
+    function manualCoeffEdit() {
+      document.getElementById('autoUpdateEq').checked = false;
+      calculateModel();
+    }
+
+    function switchTab(tab) {
+      const chartView = document.getElementById('chartView');
+      const tableView = document.getElementById('tableView');
+      const chartBtn = document.getElementById('tabChartBtn');
+      const tableBtn = document.getElementById('tabTableBtn');
+
+      if (tab === 'chart') {
+        chartView.style.display = 'block';
+        tableView.style.display = 'none';
+        chartBtn.classList.add('active');
+        tableBtn.classList.remove('active');
+      } else {
+        chartView.style.display = 'none';
+        tableView.style.display = 'block';
+        tableBtn.classList.add('active');
+        chartBtn.classList.remove('active');
+      }
+    }
+
+    function onSliderChange(val) {
+      let x = parseFloat(val);
+      if (isNaN(x)) x = 0;
+      if (x < 0) x = 0;
+      if (x > 7) x = 7;
+
+      document.getElementById('studyNum').value = x;
+      document.getElementById('studySlider').value = x;
+
+      // Dynamically update equation coefficients when slider moves if enabled
+      if (document.getElementById('autoUpdateEq').checked) {
+        const a = parseFloat(document.getElementById('coeffA').value) || -2;
+        const dynamicB = Number((10 + 2 * x).toFixed(2));
+        const dynamicC = Number((30 + Math.round(x * 1.5)).toFixed(2));
+        document.getElementById('coeffB').value = dynamicB;
+        document.getElementById('coeffC').value = dynamicC;
+      }
+
+      calculateModel();
+    }
+
+    function rebuildTable(a, b, c, vertexX) {
+      const tbody = document.getElementById('sampleTableBody');
+      let rowsHTML = '';
+      for (let x = 0; x <= 7; x++) {
+        const y = f(x, a, b, c);
+        const dy = df(x, a, b);
+        const isVertex = vertexX !== null && Math.abs(x - vertexX) < 0.01 && a !== 0;
+        const status = isVertex
+          ? (a < 0 ? "Maximum Peak (★)" : "Minimum Point (★)")
+          : (dy > 0 ? "Increasing (↗)" : (dy < 0 ? "Decreasing (↘)" : "Constant (→)"));
+        const rowClass = isVertex ? 'class="opt-row"' : '';
+        rowsHTML += `<tr ${rowClass}>
+          <td>${x}</td>
+          <td>${y.toFixed(2)}</td>
+          <td>${dy > 0 ? '+' + dy.toFixed(2) : dy.toFixed(2)}</td>
+          <td>${status}</td>
+        </tr>`;
+      }
+      tbody.innerHTML = rowsHTML;
+    }
+
+    // Dynamic SVG Chart with Auto-Scaling Y-Axis
+    function drawChart(selectedX, selectedY, slope, a, b, c, vertexX, vertexY) {
+      const svg = document.getElementById('svgChart');
+      const padL = 55, padR = 25, padT = 20, padB = 40;
+      const w = 760 - padL - padR;
+      const h = 270 - padT - padB;
+
+      let rawMin = Infinity, rawMax = -Infinity;
+      for (let i = 0; i <= 70; i++) {
+        const val = f(i * 0.1, a, b, c);
+        if (val < rawMin) rawMin = val;
+        if (val > rawMax) rawMax = val;
+      }
+      if (rawMax === rawMin) { rawMax += 10; rawMin -= 10; }
+      const margin = (rawMax - rawMin) * 0.15;
+      const minY = Math.floor((rawMin - margin) / 5) * 5;
+      const maxY = Math.ceil((rawMax + margin) / 5) * 5;
+
+      const mapX = (x) => padL + (x / 7) * w;
+      const mapY = (y) => padT + h - ((y - minY) / (maxY - minY)) * h;
+
+      let grid = '';
+      const stepY = Math.max(5, Math.round((maxY - minY) / 6 / 5) * 5);
+      for (let y = minY; y <= maxY; y += stepY) {
+        const py = mapY(y);
+        grid += `<line x1="${padL}" y1="${py}" x2="${760 - padR}" y2="${py}" stroke="rgba(148,163,184,0.12)" stroke-width="1"/>`;
+        grid += `<text x="${padL - 10}" y="${py + 4}" fill="#94a3b8" font-size="11" text-anchor="end">${y}</text>`;
+      }
+
+      for (let x = 0; x <= 7; x++) {
+        const px = mapX(x);
+        grid += `<line x1="${px}" y1="${padT}" x2="${px}" y2="${padT + h}" stroke="rgba(148,163,184,0.12)" stroke-width="1"/>`;
+        grid += `<text x="${px}" y="${padT + h + 18}" fill="#94a3b8" font-size="11" text-anchor="middle">${x}h</text>`;
+      }
+
+      let pathD = '';
+      let areaD = `M ${mapX(0)} ${padT + h} `;
+      for (let i = 0; i <= 70; i++) {
+        const x = i * 0.1;
+        const y = f(x, a, b, c);
+        const px = mapX(x).toFixed(1);
+        const py = mapY(y).toFixed(1);
+        pathD += (i === 0 ? `M ${px} ${py}` : ` L ${px} ${py}`);
+        areaD += `L ${px} ${py} `;
+      }
+      areaD += `L ${mapX(7)} ${padT + h} Z`;
+
+      // Tangent line segment
+      const tX1 = Math.max(0, selectedX - 1.2);
+      const tX2 = Math.min(7, selectedX + 1.2);
+      const tY1 = selectedY + slope * (tX1 - selectedX);
+      const tY2 = selectedY + slope * (tX2 - selectedX);
+
+      const selPx = mapX(selectedX), selPy = mapY(selectedY);
+
+      let vertexMarker = '';
+      if (a !== 0 && vertexX >= 0 && vertexX <= 7) {
+        const maxPx = mapX(vertexX), maxPy = mapY(vertexY);
+        vertexMarker = `<circle cx="${maxPx}" cy="${maxPy}" r="6.5" fill="#10b981" stroke="#060b19" stroke-width="2"/>`;
+      }
+
+      svg.innerHTML = `
+        <defs>
+          <linearGradient id="blueAreaGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.28"/>
+            <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.0"/>
+          </linearGradient>
+        </defs>
+        ${grid}
+        <text x="${padL + w / 2}" y="264" fill="#94a3b8" font-size="12" text-anchor="middle">Study Time (hours)</text>
+        <text x="16" y="${padT + h / 2}" fill="#94a3b8" font-size="12" text-anchor="middle" transform="rotate(-90 16 ${padT + h / 2})">Score</text>
+        <path d="${areaD}" fill="url(#blueAreaGrad)" />
+        <path d="${pathD}" fill="none" stroke="#38bdf8" stroke-width="3" />
+        <line x1="${mapX(tX1)}" y1="${mapY(tY1)}" x2="${mapX(tX2)}" y2="${mapY(tY2)}" stroke="#fbbf24" stroke-width="2" stroke-dasharray="5,3"/>
+        <line x1="${selPx}" y1="${selPy}" x2="${selPx}" y2="${padT + h}" stroke="#f43f5e" stroke-dasharray="4,4" stroke-width="1.5"/>
+        ${vertexMarker}
+        <circle cx="${selPx}" cy="${selPy}" r="7.5" fill="#f43f5e" stroke="#ffffff" stroke-width="2"/>
+      `;
+    }
+
+    function calculateModel() {
+      let x = parseFloat(document.getElementById('studyNum').value);
+      if (isNaN(x) || x < 0) x = 0;
+      if (x > 7) x = 7;
+      document.getElementById('studyNum').value = x;
+      document.getElementById('studySlider').value = x;
+
+      const { a, b, c } = getCoeffs();
+      const y = f(x, a, b, c);
+      const dy = df(x, a, b);
+
+      // Update general & substituted equation text
+      const eqStr = formatEquation(a, b, c);
+      const derivStr = formatDerivative(a, b);
+      document.getElementById('activeFuncText').innerText = eqStr;
+      document.getElementById('activeDerivText').innerText = derivStr;
+
+      const cleanA = Number(a.toFixed(2));
+      const cleanB = Number(b.toFixed(2));
+      const cleanC = Number(c.toFixed(2));
+      const twoA = Number((2 * a).toFixed(2));
+      const signB = cleanB >= 0 ? `+ ${cleanB}` : `- ${Math.abs(cleanB)}`;
+      const signC = cleanC >= 0 ? `+ ${cleanC}` : `- ${Math.abs(cleanC)}`;
+
+      document.getElementById('liveSubFunc').innerText = `y(${x}) = ${cleanA}(${x})² ${signB}(${x}) ${signC} = ${y.toFixed(2)}`;
+      document.getElementById('liveSubDeriv').innerText = `y'(${x}) = ${twoA}(${x}) ${signB} = ${dy > 0 ? '+' : ''}${dy.toFixed(2)}`;
+      document.getElementById('curveLegend').innerText = `Curve: ${eqStr}`;
+
+      // Stationary point calculation: y'(x) = 2ax + b = 0 => x = -b / (2a)
+      let vertexX = null, vertexY = null;
+      if (a !== 0) {
+        vertexX = -b / (2 * a);
+        vertexY = f(vertexX, a, b, c);
+        document.getElementById('peakTitle').innerText = a < 0 ? 'STATIONARY POINT (MAX)' : 'STATIONARY POINT (MIN)';
+        document.getElementById('resPeakX').innerText = `${vertexX.toFixed(2)} hrs`;
+        document.getElementById('resPeakY').innerText = `${a < 0 ? 'Max' : 'Min'} Score: ${vertexY.toFixed(2)}`;
+        document.getElementById('peakLegend').innerText = `Vertex (${vertexX.toFixed(1)}h, ${vertexY.toFixed(1)} pts)`;
+      } else {
+        document.getElementById('peakTitle').innerText = 'LINEAR MODEL';
+        document.getElementById('resPeakX').innerText = 'No Vertex';
+        document.getElementById('resPeakY').innerText = `Constant Slope: ${b}`;
+        document.getElementById('peakLegend').innerText = 'Linear (No Vertex)';
+      }
+
+      document.getElementById('resScore').innerText = y.toFixed(2);
+      document.getElementById('resDeriv').innerText = (dy > 0 ? '+' : '') + dy.toFixed(2);
+      document.getElementById('selectedLegend').innerText = `Selected (${x}h, ${y.toFixed(1)} pts)`;
+
+      const msgBox = document.getElementById('decisionMsg');
+      if (Math.abs(dy) < 0.001 && a !== 0) {
+        msgBox.className = 'status-alert alert-top';
+        msgBox.innerHTML = `🎯 <strong>Stationary Point (${a < 0 ? 'Maximum' : 'Minimum'}):</strong> At <strong>${x} hours</strong>, the rate of change is <strong>0 points/hour</strong>, reaching <strong>${y.toFixed(2)}</strong>.`;
+      } else if (dy > 0) {
+        msgBox.className = 'status-alert alert-up';
+        const targetInfo = (a < 0 && vertexX > x) ? ` Increasing study time toward <strong>${vertexX.toFixed(2)} hours</strong> improves the score.` : '';
+        msgBox.innerHTML = `📈 <strong>Score Increasing:</strong> At <strong>${x} hours</strong>, the modeled score is rising at <strong>+${dy.toFixed(2)} points/hour</strong>.${targetInfo}`;
+      } else if (dy < 0) {
+        msgBox.className = 'status-alert alert-down';
+        const peakInfo = (a < 0 && vertexX >= 0) ? ` The optimal study time was <strong>${vertexX.toFixed(2)} hours</strong>.` : '';
+        msgBox.innerHTML = `📉 <strong>Score Decreasing:</strong> At <strong>${x} hours</strong>, the modeled score is falling at <strong>${dy.toFixed(2)} points/hour</strong>.${peakInfo}`;
+      } else {
+        msgBox.className = 'status-alert alert-top';
+        msgBox.innerHTML = `➡️ <strong>Constant Score:</strong> The rate of change is <strong>0 points/hour</strong> across all study durations.`;
+      }
+
+      rebuildTable(a, b, c, vertexX);
+      drawChart(x, y, dy, a, b, c, vertexX, vertexY);
+    }
+
+    onSliderChange(3);
+  </script>
+</body>
+</html>
